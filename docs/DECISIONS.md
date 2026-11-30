@@ -228,3 +228,11 @@ Format: what we decided · why · what we rejected.
   `noiseSuppression: false`, `autoGainControl: true`.
 - **Not changed, on evidence:** putting the full flash model first for speech. Measured on a 49 s Azerbaijani answer: same words,
   8.9 s instead of 2.1 s. Live streaming captions (like Google/Claude voice) need a streaming speech API: out of scope for now.
+
+## Daily keep-alive for the database (2026-11-30)
+- **Problem:** the free Supabase plan pauses a project after 7 days without traffic. It happened: every page that reads data failed
+  until the project was restored by hand (about 5 minutes).
+- **Fix:** a Vercel cron calls `/api/health` once a day (06:17 UTC). That endpoint already runs a real query (`listJobs`), so it counts
+  as activity. No new code, no new secret.
+- **Limits:** it protects against the 7-day pause only. It cannot wake a project that is already paused, and it does not replace the
+  manual check of `/api/health` the day before the show.
