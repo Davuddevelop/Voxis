@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { getJob } from "@/lib/db";
 import { signingSecret, startHrSession } from "@/lib/hr-auth";
 import { allow, clientIp, fail } from "@/lib/http";
 import { checkFixedKey } from "@/lib/signing";
@@ -13,8 +12,7 @@ export async function GET(request: Request) {
   if (!(await checkFixedKey(signingSecret(), "demo-login", url.searchParams.get("k") ?? ""))) return fail(404, "not_found");
 
   await startHrSession();
-  // Default: the two-sided stage screen. "&to=list" opens the ordinary job page instead.
-  if (url.searchParams.get("to") !== "list") return NextResponse.redirect(new URL("/hr/sehne", url));
-  const job = await getJob("demo").catch(() => null);
-  return NextResponse.redirect(new URL(job ? `/hr/vakansiyalar/${job.id}` : "/hr/vakansiyalar", url));
+  // Default: the job list, where HR presses "Yeni vakansiya" (the TV setup: HR on a tablet, applicant on a phone).
+  // "&to=sehne" still opens the one-screen stage view.
+  return NextResponse.redirect(new URL(url.searchParams.get("to") === "sehne" ? "/hr/sehne" : "/hr/vakansiyalar", url));
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, Briefcase, Mic, MonitorPlay } from "lucide-react";
+import { ArrowRight, Briefcase, Mic } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -12,7 +12,7 @@ const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 // The two sides of the product. In real life a candidate arrives from a QR code for one job; for the demo the candidate
 // card opens the demo vacancy.
 const CHOICES = [
-  { href: "/v/demo", Icon: Mic, tag: "Namizəd", title: "Mən iş axtarıram", body: "İki suala səslə cavab verin. CV lazım deyil, təxminən 20 saniyə.", cta: "Müraciət et" },
+  { href: "/vakansiyalar", Icon: Mic, tag: "Namizəd", title: "Mən iş axtarıram", body: "Açıq vakansiyalara baxın və səslə müraciət edin. CV lazım deyil.", cta: "Vakansiyalara bax" },
   { href: "/hr/giris", Icon: Briefcase, tag: "HR rəhbəri", title: "Mən işçi axtarıram", body: "Prioritetləri təyin edin və namizədləri izahlı, sıralanmış siyahıda görün.", cta: "HR panelinə keç" },
 ];
 
@@ -56,16 +56,6 @@ export default function ChoosePage() {
           ))}
         </div>
 
-        {/* For the presenter: both sides on one screen, live. */}
-        <Link
-          href="/hr/sehne"
-          style={delay(600)}
-          className="rise mt-4 flex items-center gap-4 rounded-2xl border border-ink-high p-5 text-sm text-white/70 transition-colors hover:bg-ink-raised hover:text-white"
-        >
-          <MonitorPlay aria-hidden className="size-6 shrink-0 text-accent" strokeWidth={1.5} />
-          <span><strong className="font-medium text-white">Təqdimat rejimi</strong> · namizəd və HR yan-yana, canlı</span>
-          <span className="ml-auto hidden text-xs text-white/40 sm:inline">HR girişi tələb olunur</span>
-        </Link>
       </main>
     </div>
   );

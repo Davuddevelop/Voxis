@@ -6,9 +6,12 @@ export const MAX_SECONDS = 60; // spec C-04: default maximum per answer
 export const MIN_SECONDS = 2; // spec C-04: minimum
 const QUIET_RMS = 0.004; // below this the microphone captured (almost) nothing
 const BARS = 24;
+// People tap "stop" while still saying their last word. Keep listening this long after the tap so it is not cut off.
+const TAIL_MS = 700;
 
 export type Recording = { wav: Blob; url: string; seconds: number; quiet: boolean };
-export type RecorderPhase = "idle" | "recording" | "converting" | "ready";
+// starting = asked the recorder to begin, not yet capturing; stopping = the short tail after "stop" is tapped.
+export type RecorderPhase = "idle" | "starting" | "recording" | "stopping" | "converting" | "ready";
 export type RecorderError = "too_short" | "convert_failed" | null;
 
 const MIME_CANDIDATES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
@@ -25,6 +28,7 @@ export function useRecorder() {
   const timer = useRef<number | undefined>(undefined);
   const audioContext = useRef<AudioContext | null>(null);
   const url = useRef<string | null>(null);
+  const stopping = useRef(false);
 
   const stopMeter = useCallback(() => {
     window.clearInterval(timer.current);
@@ -33,7 +37,11 @@ export function useRecorder() {
   }, []);
 
   const stop = useCallback(() => {
-    if (recorder.current?.state === "recording") recorder.current.stop();
+    const media = recorder.current;
+    if (media?.state !== "recording" || stopping.current) return;
+    stopping.current = true;
+    setPhase("stopping");
+    window.setTimeout(() => media.state === "recording" && media.stop(), TAIL_MS);
   }, []);
 
   const start = useCallback(
@@ -41,6 +49,7 @@ export function useRecorder() {
       setError(null);
       setRecording(null);
       setSeconds(0);
+      stopping.current = false;
       const mimeType = MIME_CANDIDATES.find((t) => MediaRecorder.isTypeSupported(t));
       const media = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       const chunks: Blob[] = [];
@@ -85,8 +94,11 @@ export function useRecorder() {
         if (elapsed >= MAX_SECONDS) stop(); // spec: recording stops by itself at the limit
       }, 80);
 
-      media.start();
-      setPhase("recording");
+      // Only say "recording" once the recorder really is: on phones starting takes a few hundred ms, and a candidate who
+      // starts talking on the tap would otherwise lose their first words. Chunks every 250 ms so nothing waits in a buffer.
+      media.onstart = () => setPhase("recording");
+      setPhase("starting");
+      media.start(250);
     },
     [stop, stopMeter],
   );

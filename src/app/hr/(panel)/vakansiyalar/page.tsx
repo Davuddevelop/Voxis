@@ -23,20 +23,20 @@ export default async function JobsPage() {
           <p className="mt-1 text-muted">İlk vakansiyanı yaradın, QR kodu paylaşın və müraciətlər burada görünsün.</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-background">
+        <div className="overflow-x-auto rounded-xl border border-border bg-background">
           <table className="w-full text-left text-sm">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
-              <tr>{["Vəzifə", "Filial", "Status", "Namizədlər", "Yeni", "Yaradılıb"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Vəzifə", "Filial", "Status", "Namizədlər", "Yeni", "Yaradılıb"].map((h) => <th key={h} scope="col" className={`px-4 py-3 font-medium ${h === "Filial" || h === "Yaradılıb" ? "hidden md:table-cell" : ""}`}>{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border">
               {jobs.map((job) => (
                 <tr key={job.id} className="relative hover:bg-surface" data-testid="H-03-B4">
                   <td className="px-4 py-4 font-medium"><Link href={`/hr/vakansiyalar/${job.id}`} className="after:absolute after:inset-0">{job.title}</Link></td>
-                  <td className="px-4 py-4 text-muted">{job.location || "—"}</td>
+                  <td className="hidden px-4 py-4 text-muted md:table-cell">{job.location || "—"}</td>
                   <td className="px-4 py-4"><span className={`rounded-full px-2.5 py-1 text-xs font-medium ${JOB_STATUS_CLASS[job.status]}`}>{JOB_STATUS_TEXT[job.status]}</span></td>
                   <td className="px-4 py-4 tabular-nums">{job.application_count ?? 0}</td>
                   <td className="px-4 py-4">{(job.new_count ?? 0) > 0 ? <span className="inline-flex items-center gap-1.5 font-semibold"><span aria-hidden className="size-2 rounded-full bg-blue-400" />{job.new_count}</span> : <span className="text-muted">0</span>}</td>
-                  <td className="px-4 py-4 text-muted">{timeAgo(job.created_at)}</td>
+                  <td className="hidden px-4 py-4 text-muted md:table-cell">{timeAgo(job.created_at)}</td>
                 </tr>
               ))}
             </tbody>

@@ -81,7 +81,11 @@ export function ApplyFlow({ job }: { job: PublicJob }) {
     setMicDenied(false);
     if (!recordingSupported()) return setTypedMode(true), setStep("questions");
     try {
-      setStream(await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }));
+      setStream(await navigator.mediaDevices.getUserMedia({
+        // The phone's own noise filter clips quiet word beginnings and endings; the speech model copes with background
+        // noise far better than it copes with missing syllables. Auto gain keeps a soft or distant voice loud enough.
+        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 },
+      }));
       setStep("questions");
     } catch {
       setMicDenied(true);
@@ -460,6 +464,7 @@ function QuestionStep({ question, index, total, stream, typedMode, transcribe, o
               </div>
               <button
                 type="button"
+                disabled={recorder.phase === "starting" || recorder.phase === "stopping"}
                 onClick={() => {
                   if (recorder.phase === "recording") return recorder.stop();
                   setHeardNothing(false);
@@ -467,14 +472,17 @@ function QuestionStep({ question, index, total, stream, typedMode, transcribe, o
                 }}
                 aria-label={recorder.phase === "recording" ? "Dayandır" : "Yazmağa başla"}
                 data-testid={recorder.phase === "recording" ? "C-04-B2" : "C-04-B1"}
-                className={`grid size-24 place-items-center rounded-full text-ink transition-colors ${recorder.phase === "recording" ? "animate-pulse bg-danger" : "bg-primary hover:bg-primary-hover"}`}
+                className={`grid size-24 place-items-center rounded-full text-ink transition-colors ${recorder.phase === "recording" ? "animate-pulse bg-danger" : recorder.phase === "stopping" ? "bg-danger opacity-60" : "bg-primary hover:bg-primary-hover disabled:opacity-60"}`}
               >
-                {recorder.phase === "recording" ? <Square aria-hidden className="size-9 fill-ink" /> : <Mic aria-hidden className="size-10" />}
+                {recorder.phase === "recording" || recorder.phase === "stopping" ? <Square aria-hidden className="size-9 fill-ink" /> : <Mic aria-hidden className="size-10" />}
               </button>
               <p className={`text-lg tabular-nums ${warn ? "font-medium text-warning" : "text-muted"}`} data-testid="C-04-timer">
                 {formatClock(recorder.seconds)} / {formatClock(MAX_SECONDS)}
               </p>
               {recorder.phase === "idle" && <p className="text-sm text-muted">Yazmağa başlamaq üçün basın</p>}
+              {recorder.phase === "starting" && <p className="text-sm text-muted">Hazırlanır…</p>}
+              {recorder.phase === "recording" && <p className="text-sm font-medium text-text">Danışın, sizi dinləyirik</p>}
+              {recorder.phase === "stopping" && <p className="text-sm text-muted">Son sözünüz yazılır…</p>}
             </>
           )}
           {problem && <Alert testId="C-04-problem">{problem}</Alert>}
