@@ -145,3 +145,48 @@ body:has(.landing-root) {
   height: var(--h);
   width: max(calc(var(--h) * 390 / 844), 340px);
 }
+
+/* Landing hero: the voice -> words -> score sequence. Everything is CSS; each piece waits for its own --t (seconds), so there is
+   no script to start it and nothing hidden until JavaScript runs. "both" keeps an element invisible before its turn and
+   visible after. Reduced motion skips straight to the finished picture. */
+/* inherits: true is required. The number is painted by the ::after pseudo-element, which only sees the animated value if
+   the property is passed down from .vd-score; a non-inheriting one would leave it at 0. */
+@property --n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: true;
+}
+@keyframes vd-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vd-out { to { opacity: 0; } }
+@keyframes vd-wave { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+@keyframes vd-settle { to { opacity: 0.22; } }
+@keyframes vd-mark { to { background-size: 100% 100%; } }
+@keyframes vd-count { from { --n: 0; } to { --n: var(--score); } }
+
+.vd-in { animation: vd-in 0.4s ease-out both; animation-delay: var(--t, 0s); }
+.vd-out { animation: vd-out 0.25s ease-out forwards; animation-delay: var(--t, 0s); }
+.vd-wave { animation: vd-settle 0.6s ease-out forwards; animation-delay: var(--t, 0s); }
+.vd-bar { transform-origin: center; animation: vd-wave var(--d, 0.9s) ease-in-out infinite alternate; animation-delay: var(--w, 0s); }
+.vd-quote {
+  background-image: linear-gradient(rgb(103 198 188 / 0.2), rgb(103 198 188 / 0.2));
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: vd-mark 0.6s ease-out forwards;
+  animation-delay: var(--t, 0s);
+}
+.vd-score { --n: var(--score); animation: vd-count 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--t, 0s); }
+.vd-score::after { counter-reset: n var(--n); content: counter(n); }
+
+@media (prefers-reduced-motion: reduce) {
+  .vd-in, .vd-score { animation: none; }
+  .vd-out { animation: none; opacity: 0; }
+  .vd-bar { animation: none; }
+  .vd-wave { animation: none; opacity: 0.22; }
+  .vd-quote { animation: none; background-size: 100% 100%; }
+}

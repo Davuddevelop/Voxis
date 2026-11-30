@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { GrainFrame } from "@/components/landing/GrainFrame";
 import { LinkButton } from "@/components/landing/LinkButton";
 import { Pill } from "@/components/landing/Pill";
-import { ScoreSpecimen } from "@/components/landing/ScoreSpecimen";
+import { VoiceDemo } from "@/components/landing/VoiceDemo";
 
 // All copy lives here, in one place, so it can be edited or translated without touching the layout.
 const STEPS = [
@@ -95,7 +95,7 @@ export default function Home() {
 
             <div style={delay(640)} className="rise">
               <GrainFrame className="mt-16 p-3 sm:p-6 md:mt-24 md:p-14">
-                <ScoreSpecimen />
+                <VoiceDemo />
               </GrainFrame>
             </div>
           </div>
