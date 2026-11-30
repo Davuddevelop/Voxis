@@ -15,6 +15,12 @@ export type PublicJob = {
   isNew: boolean; // created less than NEW_FOR_MS before `now`
 };
 
+// Untrusted input: anything that is not a string counts as empty, so a wrong type can never reach the page.
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+// slice(0, MAX - 1) leaves room for the "…" so the result is never longer than MAX_DESCRIPTION.
+const shorten = (value: string) => (value.length <= MAX_DESCRIPTION ? value : `${value.slice(0, MAX_DESCRIPTION - 1).trimEnd()}…`);
+
 /**
  * Turns one untrusted row from the database into a PublicJob, or null if it must not be shown.
  *
@@ -26,7 +32,24 @@ export type PublicJob = {
  * - isNew: now - createdAt < NEW_FOR_MS (exactly NEW_FOR_MS is NOT new); a createdAt that cannot be parsed is not new
  */
 export function toPublicJob(row: unknown, now: number): PublicJob | null {
-  void row;
-  void now;
-  throw new Error("toPublicJob: not written yet (this is your piece)");
+  if (typeof row !== "object" || row === null) return null;
+  const r = row as Record<string, unknown>;
+
+  const slug = text(r.slug);
+  const title = text(r.title);
+  if (!slug || !title) return null; // a card without a link or a name is useless
+  if (r.status !== undefined && r.status !== "active") return null; // paused and closed jobs take no applications
+
+  const createdAt = typeof r.created_at === "string" ? r.created_at : "";
+  const age = now - Date.parse(createdAt); // NaN when the date cannot be read, and NaN < anything is false
+  return {
+    // Built field by field on purpose: copying the row (...r) would also copy criteria if they were ever on it.
+    slug,
+    title,
+    company: text(r.company),
+    location: text(r.location),
+    description: shorten(text(r.description)),
+    createdAt,
+    isNew: age < NEW_FOR_MS,
+  };
 }

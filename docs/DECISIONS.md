@@ -217,7 +217,8 @@ Format: what we decided · why · what we rejected.
 - **Problem:** a posted job was reachable only by its own QR/link, so an applicant never saw new jobs.
 - **Done:** a public page listing every ACTIVE job, refreshing every 4 s (polling, same as the HR list), "Yeni" for 10 minutes.
 - **Two locks on what candidates see:** the database function `app_public_jobs` (migration 0003) returns a whitelist of fields,
-  and `toPublicJob` (src/lib/public-job.ts, written by the owner, tested) whitelists again. Criteria and priorities never leave.
+  and `toPublicJob` (src/lib/public-job.ts) whitelists again. Planned as the owner's piece; written by Claude at the
+  owner's request because of the TV deadline, against the 9 tests that were written first. Criteria and priorities never leave.
 - **Stage screen** (`/hr/sehne`) kept but unlinked: the TV setup uses two real devices. The one-tap HR link now lands on the job list.
 
 ## Voice capture: lost first and last words (2026-11-30)
