@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { AudioLines, BadgeCheck, Eye, Mic, QrCode, TextQuote, UserCheck } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { GrainFrame } from "@/components/landing/GrainFrame";
 import { LinkButton } from "@/components/landing/LinkButton";
@@ -9,17 +8,14 @@ import { VoiceDemo } from "@/components/landing/VoiceDemo";
 // All copy lives here, in one place, so it can be edited or translated without touching the layout.
 const STEPS = [
   {
-    Icon: QrCode,
     title: "QR kodu skan edin",
     body: "Telefonun kamerası kifayətdir. Tətbiq yükləmək və qeydiyyatdan keçmək lazım deyil.",
   },
   {
-    Icon: Mic,
     title: "Suallara səslə cavab verin",
     body: "Adətən üç sual. Hər cavab ən çoxu 60 saniyə.",
   },
   {
-    Icon: BadgeCheck,
     title: "Profilinizi təsdiqləyin",
     body: "Sistem dediklərinizi yazıya çevirir. Səhv varsa, göndərməzdən əvvəl özünüz düzəldin.",
   },
@@ -27,22 +23,18 @@ const STEPS = [
 
 const PRINCIPLES = [
   {
-    Icon: UserCheck,
     label: "İnsan qərarı",
     body: "Süni intellekt yalnız yazıya çevirir və faktları çıxarır. Dəvət və imtina yalnız HR-ın düyməsi ilə olur.",
   },
   {
-    Icon: AudioLines,
     label: "Yalnız sözlər",
     body: "Səs, aksent, ad, yaş və cins hesablamaya daxil deyil. Eyni cavab həmişə eyni bal verir.",
   },
   {
-    Icon: Eye,
     label: "Siz təsdiqləyirsiniz",
     body: "Profil sizə göstərilir. Siz təsdiqləmədən heç nə göndərilmir və hesablanmır.",
   },
   {
-    Icon: TextQuote,
     label: "Hər bal izahlı",
     body: "Hər xana üçün sizin öz sözünüzdən qısa sitat saxlanır ki, HR onu yoxlaya bilsin.",
   },
@@ -67,7 +59,7 @@ export default function Home() {
           <a href="#qaydalar" className="hover:text-white">Qaydalarımız</a>
           <a href="/hr/giris" className="hover:text-white">HR girişi</a>
         </nav>
-        <LinkButton href="/baslayin">Başlayın</LinkButton>
+        <LinkButton href="/vakansiyalar">Vakansiyalara bax</LinkButton>
       </header>
 
       <main>
@@ -89,8 +81,8 @@ export default function Home() {
             </p>
             <div style={delay(380)} className="rise mt-8"><Pill tone="accent">Müraciət pulsuzdur · CV tələb olunmur</Pill></div>
             <div style={delay(480)} className="rise mt-5 flex flex-wrap gap-2">
-              <LinkButton href="/baslayin">Başlayın</LinkButton>
-              <LinkButton href="#nece" variant="secondary">Necə işləyir</LinkButton>
+              <LinkButton href="/vakansiyalar">Vakansiyalara bax</LinkButton>
+              <LinkButton href="/hr/giris" variant="secondary">HR kimi daxil ol</LinkButton>
             </div>
 
             <div style={delay(640)} className="rise">
@@ -104,14 +96,12 @@ export default function Home() {
         <section id="nece" aria-labelledby="nece-title" className="scroll-mt-4 py-24">
           <Pill>Namizəd üçün</Pill>
           <h2 id="nece-title" className={`${h2} reveal mt-6 max-w-[16ch]`}>Üç addım, təxminən iki dəqiqə.</h2>
-          <ol className="mt-14 grid gap-3 md:grid-cols-3">
-            {STEPS.map(({ Icon, title, body }, i) => (
-              <li key={title} className="reveal flex flex-col rounded-xl bg-ink-raised p-6 md:min-h-[260px]">
-                <Icon aria-hidden className="size-7 text-white/50" strokeWidth={1.5} />
-                <span className="mt-10 text-xs tabular-nums text-white/40 md:mt-auto">0{i + 1}</span>
-                <h3 className="mt-2 font-display text-xl font-medium tracking-[-0.03em]">{title}</h3>
-                {/* min-h = 3 lines, so the numbers and titles line up across the three cards. */}
-                <p className="mt-2 text-sm leading-6 text-white/60 md:min-h-18">{body}</p>
+          <ol className="mt-14 border-t border-ink-high">
+            {STEPS.map(({ title, body }, i) => (
+              <li key={title} className="reveal grid gap-2 border-b border-ink-high py-8 md:grid-cols-[96px_1fr_1fr] md:items-baseline md:gap-8">
+                <span className="font-display text-4xl font-medium tabular-nums tracking-[-0.04em] text-white/25">0{i + 1}</span>
+                <h3 className="font-display text-2xl font-medium tracking-[-0.03em]">{title}</h3>
+                <p className="text-sm leading-6 text-white/60">{body}</p>
               </li>
             ))}
           </ol>
@@ -122,35 +112,22 @@ export default function Home() {
           <h2 id="qaydalar-title" className={`${h2} reveal mt-6 max-w-[20ch]`}>
             Hesablama sadə koddur, qərar insanındır.
           </h2>
-          <ul className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPLES.map(({ Icon, label, body }) => (
-              <li key={label} className="reveal flex flex-col rounded-xl bg-ink-raised p-6 lg:min-h-[280px]">
-                <Icon aria-hidden className="size-8 text-white/40" strokeWidth={1.25} />
-                <h3 className="mt-10 text-xs uppercase tracking-[0.08em] text-white/90 lg:mt-auto">{label}</h3>
-                {/* min-h = 5 lines (the longest body), so the labels line up across the four tiles. */}
-                <p className="mt-3 text-[13px] leading-6 text-white/60 lg:min-h-30">{body}</p>
-              </li>
+          <dl className="mt-14 grid border-t border-ink-high md:grid-cols-2 md:gap-x-12">
+            {PRINCIPLES.map(({ label, body }) => (
+              <div key={label} className="reveal border-b border-ink-high py-7">
+                <dt className="font-display text-xl font-medium tracking-[-0.03em]">{label}</dt>
+                <dd className="mt-2 max-w-[46ch] text-sm leading-6 text-white/60">{body}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
           <p className="mt-8 text-[13px] text-white/50">Süni intellekt yalnız tövsiyə edir — son qərar HR-dındır.</p>
         </section>
 
-        <section id="basla" aria-labelledby="basla-title" className="scroll-mt-4 py-24">
-          <div className="grid gap-3 md:grid-cols-5">
-            <div className="flex flex-col justify-center rounded-xl bg-ink-raised p-8 md:col-span-3 md:p-12">
-              <Pill>Başlayın</Pill>
-              <h2 id="basla-title" className={`${h2} mt-6`}>Namizədə iki dəqiqə. HR-a izahlı siyahı.</h2>
-              <p className="mt-6 max-w-[440px] text-base leading-7 tracking-[-0.02em] text-white/70">
-                Vakansiyanın QR kodunu skan edin və səslə müraciət edin. HR panelində namizədlər uyğunluğa görə
-                sıralanır və hər bal izah olunur.
-              </p>
-              <div className="mt-8"><LinkButton href="/baslayin">Başlayın</LinkButton></div>
-            </div>
-            <GrainFrame className="reveal grid min-h-[280px] place-items-center md:col-span-2">
-              <div className="rounded-xl bg-ink p-5">
-                <QrCode aria-hidden className="size-20 text-white" strokeWidth={1} />
-              </div>
-            </GrainFrame>
+        <section id="basla" aria-labelledby="basla-title" className="scroll-mt-4 border-t border-ink-high py-28">
+          <h2 id="basla-title" className={`${h2} reveal max-w-[18ch] md:text-5xl`}>Namizədə iki dəqiqə. HR-a izahlı siyahı.</h2>
+          <div className="reveal mt-8 flex flex-wrap gap-2">
+            <LinkButton href="/vakansiyalar">Vakansiyalara bax</LinkButton>
+            <LinkButton href="/hr/giris" variant="secondary">HR kimi daxil ol</LinkButton>
           </div>
         </section>
       </main>

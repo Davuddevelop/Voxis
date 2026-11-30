@@ -236,3 +236,14 @@ Format: what we decided · why · what we rejected.
   as activity. No new code, no new secret.
 - **Limits:** it protects against the 7-day pause only. It cannot wake a project that is already paused, and it does not replace the
   manual check of `/api/health` the day before the show.
+
+## Landing page v2: show the product, break the template rhythm (2026-11-30)
+- **Why:** the page followed the stock pattern (hero, a row of 3 cards, a row of 4 cards, CTA), used generic "Başlayın" buttons and an
+  invented score card. What is unusual about Voxis (a voice becoming an explained score) was never shown.
+- **Hero:** an animated sample (waveform, words appearing, each criterion resolving with its quote highlighted, score counting up). The
+  numbers come from the real `scoreProfile()` (landing/voice-sample.ts) and are pinned by a test, so the page cannot disagree with the product.
+- **Built as plain CSS delays** (no script to start it, no flicker, reduced-motion shows the finished picture); a small client component
+  only for the replay button. Gotcha: the counter needs `@property --n { inherits: true }` because `::after` paints the number.
+- **Sections:** the two card rows became typographic rows (numbered steps, a two-column principles list); the decorative QR-icon tile was removed.
+- **CTAs are specific:** "Vakansiyalara bax" (applicants, /vakansiyalar) and "HR kimi daxil ol" (/hr/giris). The /baslayin chooser still exists but is no longer linked from the landing.
+- **Not done:** scroll-pinned story (option C), live captions, new imagery.
