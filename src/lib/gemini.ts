@@ -5,6 +5,9 @@
 // Fastest first. Quotas are per model, so a different model is a different bucket. (In testing, gemini-3.8-flash
 // was often overloaded and took 5-15 s just to say 503, so it is a late fallback, not the first choice.)
 export const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash"];
+// Speech-to-text uses the same order. Measured 2026-11-30 on a 49 s Azerbaijani answer: lite kept every word in 2.1 s,
+// full flash gave the same text in 8.9 s. Missing words come from how the browser records, not from the lite model.
+export const STT_MODELS = MODELS;
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -1,4 +1,4 @@
-import { generate } from "../gemini";
+import { generate, STT_MODELS } from "../gemini";
 import { UNINTELLIGIBLE, type SttContext, type SttProvider } from "./types";
 
 function buildPrompt(context?: SttContext): string {
@@ -6,6 +6,7 @@ function buildPrompt(context?: SttContext): string {
   return [
     "Transcribe this Azerbaijani speech exactly as spoken, word for word, in Azerbaijani Latin script (ə ğ ı ö ü ş ç).",
     "Do not translate, summarize, correct or add anything.",
+    "Transcribe the WHOLE recording, from the first word to the last, including hesitations, repeats and the final words; never stop early.",
     `Context: a job candidate answering an interview question${vacancy}.`,
     "Words that may appear: növbəli, həftəsonu, kassir, satıcı, kuryer, sürücülük vəsiqəsi, rus dili, ingilis dili, ay, il, həftə.",
     `If there is no speech, or it is too unclear to transcribe, output exactly ${UNINTELLIGIBLE}`,
@@ -24,7 +25,7 @@ export const geminiStt: SttProvider = {
     const { text } = await generate({
       contents: [{ parts: [{ text: buildPrompt(context) }, { inline_data: { mime_type: mime, data: audio.toString("base64") } }] }],
       generationConfig: { temperature: 0 },
-    });
+    }, { models: STT_MODELS });
     return cleanTranscript(text);
   },
 };

@@ -115,10 +115,12 @@ export async function JobBoard({ jobId, query, base, embedded = false }: Props) 
       ) : visible.length === 0 ? (
         <p className="rounded-xl border border-border bg-background p-8 text-center text-muted">Bu filtrə uyğun namizəd yoxdur.</p>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-border bg-background">
+        <div className="overflow-x-auto rounded-xl border border-border bg-background">
+          {/* Scrolls sideways rather than silently cutting columns off on a narrow screen. */}
           <table className="w-full text-left text-sm" data-testid="H-06-table">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
-              <tr>{["Namizəd", "Bal", "Meyarlar", "Müraciət", "Status"].map((h) => <th key={h} scope="col" className="px-4 py-3 font-medium">{h}</th>)}</tr>
+              {/* On a portrait tablet or phone the time column is dropped: name, score, criteria and status are what HR needs. */}
+              <tr>{["Namizəd", "Bal", "Meyarlar", "Müraciət", "Status"].map((h) => <th key={h} scope="col" className={`px-4 py-3 font-medium ${h === "Müraciət" ? "hidden lg:table-cell" : ""}`}>{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-border">
               {visible.map((a) => (
@@ -139,7 +141,7 @@ export async function JobBoard({ jobId, query, base, embedded = false }: Props) 
                       })}
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-muted">{timeAgo(a.created_at)}</td>
+                  <td className="hidden whitespace-nowrap px-4 py-4 text-muted lg:table-cell">{timeAgo(a.created_at)}</td>
                   <td className="px-4 py-4"><StatusBadge status={a.status} /></td>
                 </tr>
               ))}

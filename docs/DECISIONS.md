@@ -212,3 +212,19 @@ Format: what we decided · why · what we rejected.
   way from a projector, and it was verified from a real phone.
 - **Spec deviation:** the spec's section 9 lists light values. They are no longer what the app shows; the names and meanings are.
 - **Undo:** step 1 (landing) and step 2 (product screens) are separate commits, so either can be reverted alone.
+
+## Public vacancy list `/vakansiyalar` (2026-11-30)
+- **Problem:** a posted job was reachable only by its own QR/link, so an applicant never saw new jobs.
+- **Done:** a public page listing every ACTIVE job, refreshing every 4 s (polling, same as the HR list), "Yeni" for 10 minutes.
+- **Two locks on what candidates see:** the database function `app_public_jobs` (migration 0003) returns a whitelist of fields,
+  and `toPublicJob` (src/lib/public-job.ts) whitelists again. Planned as the owner's piece; written by Claude at the
+  owner's request because of the TV deadline, against the 9 tests that were written first. Criteria and priorities never leave.
+- **Stage screen** (`/hr/sehne`) kept but unlinked: the TV setup uses two real devices. The one-tap HR link now lands on the job list.
+
+## Voice capture: lost first and last words (2026-11-30)
+- **Causes found:** the UI said "recording" before the phone's recorder had started (first words lost); stop was instant (last
+  word lost); the browser's noise suppression clipped soft word edges.
+- **Fixes:** "Danışın" appears only on the recorder's own `start` event; 700 ms tail after stop; 250 ms chunks;
+  `noiseSuppression: false`, `autoGainControl: true`.
+- **Not changed, on evidence:** putting the full flash model first for speech. Measured on a 49 s Azerbaijani answer: same words,
+  8.9 s instead of 2.1 s. Live streaming captions (like Google/Claude voice) need a streaming speech API: out of scope for now.
